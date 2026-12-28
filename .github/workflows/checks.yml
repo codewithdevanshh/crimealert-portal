@@ -26,6 +26,12 @@ jobs:
           cache-dependency-path: Frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Preview compatible dependency upgrades
+        run: |
+          rm package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high || true
+          node -e "const lock = require('./package-lock.json'); for (const [name, pkg] of Object.entries(lock.packages)) console.log('LOCKROW', JSON.stringify([name,pkg]))"
   api:
     runs-on: ubuntu-latest
     timeout-minutes: 10

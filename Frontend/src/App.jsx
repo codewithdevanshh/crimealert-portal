@@ -1,3 +1,4 @@
+import AccountCard from './Components/CitizenLawEnforcementBlocks';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link, Outlet } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
@@ -22,29 +23,17 @@ function Protected({ role, login }) {
 }
 
 function Home() {
-  const role = localStorage.getItem('portalRole');
   return <main className="portal">
     <div className="portal-content">
       <img src="/crimealert.svg" width="54" height="54" alt="" />
       <h1>CrimeAlert</h1>
       <p>File a sample complaint or review an existing case.</p>
       <div className="portal-grid">
-        <section>
-          <h2>Citizen</h2>
-          <p>Mark a location, attach a document and track your report.</p>
-          <Link to={role === 'citizen' ? '/citizenDashboard' : '/citizenLogin'}>
-            {role === 'citizen' ? 'My dashboard' : 'Citizen sign in'}
-          </Link>
-          <Link to="/citizenRegister">Create an account</Link>
-        </section>
-        <section>
-          <h2>Reviewing officer</h2>
-          <p>Find a report, review its details and update the case status.</p>
-          <Link to={role === 'officer' ? '/lawEnforcementDashboard' : '/lawEnforcementLogin'}>
-            {role === 'officer' ? 'Case dashboard' : 'Officer sign in'}
-          </Link>
-          <Link to="/lawEnforcementRegister">Register a demo officer</Link>
-        </section>
+        <AccountCard role="citizen" title="Citizen" login="/citizenLogin" register="/citizenRegister"
+          dashboard="/citizenDashboard" description="Mark a location, attach a document and track your report." />
+        <AccountCard role="officer" title="Reviewing officer" login="/lawEnforcementLogin"
+          register="/lawEnforcementRegister" dashboard="/lawEnforcementDashboard"
+          description="Find a report, review its details and update the case status." />
       </div>
       <p>Educational demo only. Use fictional data. Reports do not reach emergency services.</p>
     </div>

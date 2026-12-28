@@ -31,8 +31,8 @@ async function check() {
     }
     const citizen = await signIn('citizen', { name: 'Demo', email: 'citizen@example.test', phoneNumber: 5550100 });
     await citizen.getByRole('button', { name: 'Register Complaint', exact: true }).click();
-    await citizen.locator('[name=title]').fill('Lost backpack');
-    await citizen.locator('[name=description]').fill('Fictional report for a test run');
+    await citizen.locator('form [name=title]').fill('Lost backpack');
+    await citizen.locator('form [name=description]').fill('Fictional report for a test run');
     await citizen.getByText('Pick on Map', { exact: true }).click();
     await citizen.locator('.leaflet-container').click({ position: { x: 120, y: 130 } });
     await citizen.getByRole('button', { name: 'Save', exact: true }).click();

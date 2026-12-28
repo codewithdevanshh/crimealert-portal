@@ -1,5 +1,7 @@
 # CrimeAlert | Complaint Tracking Portal
 
+[![CrimeAlert checks](https://github.com/codewithdevanshh/crimealert-portal/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/codewithdevanshh/crimealert-portal/actions/workflows/checks.yml)
+
 A full-stack demo of how a citizen and a reviewing officer follow the same complaint. A citizen marks the incident on a map, describes it and optionally attaches a file. An officer reviews the report and updates its status. The citizen can then check the outcome from their dashboard.
 
 **React 19 · Vite · Leaflet · Java 21 · Spring Boot 3 · Spring Security · MySQL**
@@ -46,6 +48,16 @@ flowchart TD
 - **Case data** — [HomeController](Backend/src/main/java/com/controller/HomeController.java) handles complaints, updates and statistics. [ComplaintServiceImpl](Backend/src/main/java/com/service/impl/ComplaintServiceImpl.java) works with the persistence layer.
 - **Attachments** — The [upload endpoint](Backend/src/main/java/com/controller/FileUploadController.java) saves files under `media/` in the API working directory. The complaint stores a path to the file.
 
+## Design decisions
+
+| Area | Implementation | Why it matters |
+| --- | --- | --- |
+| Navigation | [Lazy routes](Frontend/src/App.jsx) split the dashboards, form and map into separate bundles. | The home screen does not need to download Leaflet. |
+| Dashboard counts | [JPA projections](Backend/src/main/java/com/repository/ComplaintRepository.java) aggregate citizen totals and group officer counts by status. | Dashboards receive a few numbers instead of every case description. |
+| Identity | The server checks a signed role and looks up one account. The browser uses an HTTP-only cookie. | A matching email in another role does not select that role. |
+| Case ownership | The API assigns the signed-in citizen as the reporter and checks access to details, history and files. | The client cannot select another reporter when creating a case. |
+| Uploads | [Document storage](Backend/src/main/java/com/controller/FileUploadController.java) checks the extension and header, then generates a filename scoped to the citizen. | User filenames stay out of storage paths. Only PDF, PNG and JPEG files up to 5 MB are accepted. |
+
 ## Local setup
 
 Use JDK 21, Maven, MySQL, Node.js 22 and npm. Start MySQL on port 3306 and create an empty development database.
@@ -81,7 +93,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:5173](http://localhost:5173). The [CORS settings](Backend/src/main/java/com/config/WebConfig.java) allow localhost ports **5173** and **5174**. The API listens on **9090**. Run `npm run build` inside `Frontend/` to create the client bundle.
+Open [localhost:5173](http://localhost:5173). The [Vite proxy](Frontend/vite.config.js) forwards relative `/api` paths to Spring Boot on **9090**. Use `npm run preview` after building to check the bundle on port **4173**. A separate hosting environment needs equivalent API routing. Run `npm run build` inside `Frontend/` to create the client bundle.
 
 ## API guide
 
@@ -91,12 +103,20 @@ All paths below are relative to `http://localhost:9090`. Sign in with the approp
 | --- | --- | --- |
 | POST | `/api/citizen/login` | Start a citizen session |
 | POST | `/api/lawEnforcement/login` | Start an officer session |
+| POST | `/api/logout` | Clear the session cookie |
 | POST | `/api/upload` | Upload a multipart field named `file` |
 | POST | `/api/complaints` | Submit a [complaint](Backend/src/main/java/com/dto/ComplaintDTO.java) |
 | GET | `/api/citizen/{citizenId}/allComplaints` | Load a citizen’s case history |
+| GET | `/api/complaints/summary` | Count cases by status for the officer dashboard |
 | GET | `/api/complaints/all` | List cases for review |
 | PUT | `/api/complaints/{complaintId}/status` | Send a JSON body such as `{"status":"Solved"}` |
 | GET | `/api/citizen/{uuid}/complaintStats` | Read dashboard counts |
+
+## Automated checks
+
+Run `mvn verify` in `Backend/` with Java 21. The [integration suite](Backend/src/test/java/com/PortalTest.java) uses an in-memory H2 database and a temporary signing key. It covers authentication, account isolation, invalid input, the complaint lifecycle, summary counts and logout.
+
+[GitHub Actions](.github/workflows/checks.yml) builds the Vite client and Spring Boot JAR. A [Chrome check](scripts/smoke.cjs) uses a disposable MySQL database and separate browser sessions to submit a fictional report, mark it solved and confirm the citizen can see the outcome. The check blocks third-party network requests. It does not verify external map tiles.
 
 ## Troubleshooting
 
@@ -109,4 +129,4 @@ All paths below are relative to `http://localhost:9090`. Sign in with the approp
 
 ## Deployment limits
 
-Keep this prototype local. Before handling real reports, review officer and [admin registration](Backend/src/main/java/com/controller/AdminPortal.java), per-case access, file validation, cookie protection and retention rules. Location lookups can contact external map services. Use synthetic coordinates and avoid uploading personal documents.
+Keep this prototype local. Demo officers can self-register and review all submitted cases. Before real use, require verified officer onboarding, enforce appropriate case assignments, review CSRF and session revocation, and add malware scanning and retention controls. File header checks cannot determine whether a file is safe. External map providers may receive location information. Use synthetic coordinates and fictional records only. This demo does not dispatch alerts, place emergency calls or send reports to authorities.

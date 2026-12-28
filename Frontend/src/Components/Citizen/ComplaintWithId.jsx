@@ -139,7 +139,7 @@ const ComplaintWithId = () => {
                   <th style={thStyle}>Title</th>
                   <th style={thStyle}>Status</th>
                   <th style={thStyle}>Created At</th>
-                  <th style={thStyle}>SOS</th>
+                  <th style={thStyle}>Outcome</th>
                 </tr>
               </thead>
               <tbody>

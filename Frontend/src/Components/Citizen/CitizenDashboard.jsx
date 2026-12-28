@@ -1,3 +1,4 @@
+import Noticeboard from '../Noticeboard';
 import { signOut } from '../../session';
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -310,7 +311,7 @@ export default function CitizenDashboard() {
             >
               Demo guidance
             </div>
-            Use a fictional incident and sample files. Check My Complaints to follow a case.
+            <Noticeboard />
           </div>
           {/* Safety Tips Section */}
           <div
