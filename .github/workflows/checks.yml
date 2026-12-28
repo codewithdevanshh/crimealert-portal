@@ -9,9 +9,9 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  client:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     defaults:
       run:
         working-directory: Frontend
@@ -26,43 +26,18 @@ jobs:
           cache-dependency-path: Frontend/package-lock.json
       - run: npm ci
       - run: npm run build
-      - name: Preview compatible dependency upgrades
-        run: |
-          mkdir "$RUNNER_TEMP/dependency-check"
-          cp package.json "$RUNNER_TEMP/dependency-check/"
-          cd "$RUNNER_TEMP/dependency-check"
-          npm pkg set 'devDependencies.vite=^7.3.0' 'devDependencies.@vitejs/plugin-react=^5.1.0'
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          npm audit fix --package-lock-only --ignore-scripts --no-fund >/dev/null || true
-          npm audit --audit-level=high || true
-          node -e "const lock = require('./package-lock.json'); for (const [name, pkg] of Object.entries(lock.packages)) console.log('LOCKROW', JSON.stringify([name,pkg]))"
-  api:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: Backend
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - run: npm audit --audit-level=high
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
           cache: maven
       - run: mvn --batch-mode --no-transfer-progress verify
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: Frontend/package-lock.json
+        working-directory: Backend
       - name: Verify citizen and officer journeys in Chrome with local MySQL
         working-directory: .
         run: |
           set -euo pipefail
-          npm ci --prefix Frontend
-          npm run build --prefix Frontend
           npm install --prefix "$RUNNER_TEMP/smoke" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           export NODE_PATH="$RUNNER_TEMP/smoke/node_modules"
           sudo systemctl start mysql

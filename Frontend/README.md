@@ -2,7 +2,7 @@
 
 The citizen and officer dashboards share a Spring Boot API on port 9090. Start with the [project setup](../README.md#local-setup) to configure MySQL and authentication.
 
-Run `npm ci` followed by `npm run dev` in this folder. Use localhost port 5173 or 5174. Run `npm run build` to create the production bundle.
+Use Node.js 22.12+ and npm. Run `npm ci` followed by `npm run dev` in this folder. Use localhost port 5173 or 5174. Run `npm run build` to create the production bundle.
 
 The Vite development and preview servers proxy `/api` to `http://localhost:9090`. Client-side role checks guide navigation. Spring Security enforces access. If an existing demo session predates the cookie update, sign in again.
 

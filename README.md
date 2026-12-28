@@ -60,7 +60,7 @@ flowchart TD
 
 ## Local setup
 
-Use JDK 21, Maven, MySQL, Node.js 22 and npm. Start MySQL on port 3306 and create an empty development database.
+Use JDK 21, Maven, MySQL, Node.js 22.12+ and npm. Start MySQL on port 3306 and create an empty development database.
 
 ```sql
 CREATE DATABASE IF NOT EXISTS crimeAlerto;
@@ -116,7 +116,7 @@ All paths below are relative to `http://localhost:9090`. Sign in with the approp
 
 Run `mvn verify` in `Backend/` with Java 21. The [integration suite](Backend/src/test/java/com/PortalTest.java) uses an in-memory H2 database and a temporary signing key. It covers authentication, account isolation, invalid input, the complaint lifecycle, summary counts and logout.
 
-[GitHub Actions](.github/workflows/checks.yml) builds the Vite client and Spring Boot JAR. A [Chrome check](scripts/smoke.cjs) uses a disposable MySQL database and separate browser sessions to submit a fictional report, mark it solved and confirm the citizen can see the outcome. The check blocks third-party network requests. It does not verify external map tiles.
+[GitHub Actions](.github/workflows/checks.yml) builds the Vite client and Spring Boot JAR and runs an npm audit with a high-severity threshold. A [Chrome check](scripts/smoke.cjs) uses a disposable MySQL database and separate browser sessions to submit a fictional report, mark it solved and confirm the citizen can see the outcome. The check blocks third-party network requests. It does not verify external map tiles.
 
 ## Troubleshooting
 
