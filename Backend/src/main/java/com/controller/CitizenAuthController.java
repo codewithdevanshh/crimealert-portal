@@ -14,7 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/api/citizen")
-@CrossOrigin("http://localhost:5173")
+
 public class CitizenAuthController {
     private final CitizenService citizenService;
 

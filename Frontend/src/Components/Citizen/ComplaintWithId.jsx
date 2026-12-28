@@ -203,28 +203,7 @@ const ComplaintWithId = () => {
                             Resolved
                           </span>
                         ) : (
-                          <button
-                            onClick={e => {
-                              e.stopPropagation();
-                              // You can replace this alert with your SOS logic (API call, etc.)
-                              alert(`SOS triggered for complaint: ${complaint.title || complaint.uuid}`);
-                            }}
-                            style={{
-                              background: "#d32f2f",
-                              color: "#fff",
-                              border: "none",
-                              borderRadius: "5px",
-                              padding: "4px 14px",
-                              fontWeight: 700,
-                              fontSize: "1rem",
-                              cursor: "pointer",
-                              boxShadow: "0 1px 4px #d32f2f22",
-                              transition: "background 0.2s"
-                            }}
-                            title="Send SOS for this complaint"
-                          >
-                            SOS
-                          </button>
+                          <span>In review</span>
                         )}
                       </td>
                     </tr>

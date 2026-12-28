@@ -140,31 +140,6 @@ export default function CitizenNavbar() {
             Register Complaint
           </Link>
         </li>
-        <li>
-          <Link
-            to="/citizen/nearest-police"
-            style={{
-              color: "#1976d2",
-              textDecoration: "none",
-              fontWeight: 600,
-              fontSize: "1.08rem",
-              padding: "0.3rem 0.7rem",
-              borderRadius: "0.5rem",
-              transition: "background 0.15s, color 0.15s",
-              letterSpacing: 0,
-            }}
-            onMouseOver={e => {
-              e.target.style.background = "#e3f0fc";
-              e.target.style.color = "#0d47a1";
-            }}
-            onMouseOut={e => {
-              e.target.style.background = "transparent";
-              e.target.style.color = "#1976d2";
-            }}
-          >
-            Nearest Police Station
-          </Link>
-        </li>
       </ul>
       {/* Right Controls Section */}
       <div
@@ -232,10 +207,10 @@ export default function CitizenNavbar() {
             </div>
             <ul style={{ listStyle: "none", margin: 0, padding: 0, letterSpacing: 0 }}>
               <li style={{ padding: "0.7rem 0.7rem", borderBottom: "1px solid #f0f0f0", fontSize: "0.98rem", color: "#333", letterSpacing: 0 }}>
-                🚨 Your complaint #12345 has been updated.
+                Check My Complaints for case status changes.
               </li>
               <li style={{ padding: "0.7rem 0.7rem", fontSize: "0.98rem", color: "#333", letterSpacing: 0 }}>
-                📢 New notice: Water supply disruption on 7th June.
+                Use fictional details in this demo.
               </li>
             </ul>
           </div>

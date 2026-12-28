@@ -18,9 +18,9 @@ export const RegisterComplaint = () => {
   });
 
   const [file, setFile] = useState(null);
-  const [locationMode, setLocationMode] = useState("manual"); // "auto" or "manual"
+
   const [showMap, setShowMap] = useState(false);
-  const [location, setLocation] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const uuid = localStorage.getItem('UUID');
@@ -61,6 +61,7 @@ export const RegisterComplaint = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (saving) return;
     if (data.incidentLocationLat === "" || data.incidentLocationLong === "") {
       alert("Choose a location on the map before submitting.");
       return;
@@ -69,6 +70,7 @@ export const RegisterComplaint = () => {
       alert("Use a PDF, JPEG or PNG up to 5 MB.");
       return;
     }
+    setSaving(true);
     try {
       let supportingDocumentUrl = "";
       if (file) {
@@ -108,22 +110,8 @@ export const RegisterComplaint = () => {
       navigate("/citizenDashboard");
     } catch (error) {
       alert("Error registering complaint: " + (error.response?.data || error.message));
-    }
-  };
-
-  // Add this function to handle map click (for demo, you can use a prompt or a real map picker)
-  const handleMapClick = (e) => {
-    // For a real map, get lat/lng from click event
-    // For demo, just prompt user
-    const lat = prompt("Enter latitude:");
-    const lng = prompt("Enter longitude:");
-    if (lat && lng) {
-      setData(prev => ({
-        ...prev,
-        incidentLocationLat: lat,
-        incidentLocationLong: lng
-      }));
-      setShowMap(false);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -372,36 +360,8 @@ export const RegisterComplaint = () => {
                   Incident Location
                 </div>
                 <div style={{ display: "flex", gap: 18, flexWrap: "wrap", alignItems: "center" }}>
-                  <label style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 500 }}>
-                    <input
-                      type="radio"
-                      checked={locationMode === "auto"}
-                      onChange={() => {
-                        setLocationMode("auto");
-                        if (navigator.geolocation) {
-                          navigator.geolocation.getCurrentPosition(
-                            (position) => {
-                              setData(prev => ({
-                                ...prev,
-                                incidentLocationLat: position.coords.latitude,
-                                incidentLocationLong: position.coords.longitude
-                              }));
-                            }
-                          );
-                        }
-                      }}
-                    />
-                    Use My Current Location
-                  </label>
-                  <label style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 500 }}>
-                    <input
-                      type="radio"
-                      checked={locationMode === "manual"}
-                      onChange={() => setLocationMode("manual")}
-                    />
-                    Set Location on Map
-                  </label>
-                  {locationMode === "manual" && (
+                  <span>Choose a fictional location.</span>
+                  {(
                     <button
                       type="button"
                       style={{
@@ -494,7 +454,7 @@ export const RegisterComplaint = () => {
               }}
             >
               <button
-                type="submit"
+                type="submit" disabled={saving}
                 style={{
                   background: "linear-gradient(90deg, #1976d2 70%, #42a5f5 100%)",
                   color: "#fff",
@@ -580,7 +540,7 @@ export const RegisterComplaint = () => {
               background: "#fff",
               borderRadius: 12,
               padding: 24,
-              minWidth: 340,
+              maxWidth: "92vw", width: 400, boxSizing: "border-box",
               minHeight: 380,
               boxShadow: "0 4px 32px #1976d233",
               position: "relative"
@@ -592,7 +552,7 @@ export const RegisterComplaint = () => {
             </div>
             <LocationPicker
               initialPosition={
-                data.incidentLocationLat && data.incidentLocationLong
+                data.incidentLocationLat !== "" && data.incidentLocationLong !== ""
                   ? [Number(data.incidentLocationLat), Number(data.incidentLocationLong)]
                   : null
               }

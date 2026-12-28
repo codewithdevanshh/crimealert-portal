@@ -172,23 +172,6 @@ const divider = {
   borderTop: "1.5px solid #e0e0e0",
   margin: "20px 0"
 };
-const actionBtn = {
-  background: "#1976d2",
-  color: "#fff",
-  border: "none",
-  borderRadius: "7px",
-  padding: "7px 18px",
-  fontWeight: 600,
-  fontSize: "1rem",
-  cursor: "pointer",
-  boxShadow: "0 1px 3px #1976d222",
-  transition: "background 0.2s, box-shadow 0.2s",
-};
-const actionBtnAlt = {
-  ...actionBtn,
-  background: "#8e24aa",
-};
-
 const GetDetailedComplaint = () => {
   const { uuid } = useParams();
   const [complaint, setComplaint] = useState(null);
@@ -313,7 +296,7 @@ const GetDetailedComplaint = () => {
             }}>
               Incident Location
             </div>
-            {complaint.incidentLocationLat && complaint.incidentLocationLong ? (
+            {complaint.incidentLocationLat != null && complaint.incidentLocationLong != null ? (
               <iframe
                 title="Complaint Location"
                 width="100%"
@@ -334,7 +317,7 @@ const GetDetailedComplaint = () => {
               fontSize: "0.97rem",
               color: "#555"
             }}>
-              <b>Address:</b>
+              <b>Coordinates:</b>
               <div style={{ color: "#174ea6", fontWeight: 600, marginTop: 2 }}>
                 {address || "N/A"}
               </div>
@@ -482,34 +465,6 @@ const GetDetailedComplaint = () => {
             {complaint.description || "N/A"}
           </div>
         <div style={divider}></div>
-          {/* Forward Action Buttons */}
-          <div style={{ margin: "0px 0 0 0" }}>
-            <div style={{
-              fontWeight: 600,
-              color: "#1976d2",
-              fontSize: "1.07rem",
-              marginBottom: 8,
-              textAlign: "center",
-              letterSpacing: 0
-            }}>
-              Forward Complaint To
-            </div>
-            <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-              <button
-                style={actionBtn}
-                onClick={() => alert("Forwarded to QRT!")}
-              >
-                QRT
-              </button>
-              <button
-                style={actionBtnAlt}
-                onClick={() => alert("Forwarded to Cyber Cell!")}
-              >
-                Cyber Cell
-              </button>
-            </div>
-          </div>
-          <div style={divider}></div>
           {/* Status Edit */}
           <div
             style={{

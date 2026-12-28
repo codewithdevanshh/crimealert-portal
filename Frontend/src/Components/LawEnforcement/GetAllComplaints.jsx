@@ -4,10 +4,23 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
 export default function GetAllComplaints() {
-  const [complaints, setComplaints] = useState([]);
+  const [query, setQuery] = useState("");
+  const [fetchState, setFetchState] = useState("loading");
   const [allComplaints, setAllComplaints] = useState([]);
   const [statusFilter, setStatusFilter] = useState("All");
   const navigate = useNavigate();
+  const counts = React.useMemo(() => {
+    const result = {};
+    for (const entry of allComplaints) result[entry.status] = (result[entry.status] || 0) + 1;
+    return result;
+  }, [allComplaints]);
+  const complaints = React.useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return allComplaints.filter(item =>
+      (statusFilter === "All" || item.status === statusFilter) &&
+      (!term || [item.title, item.status, item.uuid, item.complaintId].some(value =>
+        String(value ?? "").toLowerCase().includes(term))));
+  }, [query, statusFilter, allComplaints]);
 
   const handleLogout = signOut;
 
@@ -21,10 +34,10 @@ export default function GetAllComplaints() {
       const response = await axios.get(api, {
         withCredentials: true
       });
-      setComplaints(response.data);
+      setFetchState("ready");
       setAllComplaints(response.data);
     } catch (error) {
-      console.error("Error fetching complaints:", error);
+      setFetchState("failed");
     }
   }
 
@@ -107,10 +120,10 @@ export default function GetAllComplaints() {
           </div>
           {[
             { label: "All", color: "#174ea6", count: allComplaints.length },
-            { label: "Pending", color: "#ff9800", count: allComplaints.filter(c => c.status?.toLowerCase() === "pending").length },
-            { label: "In-Progress", color: "#1976d2", count: allComplaints.filter(c => c.status?.toLowerCase() === "in-progress").length },
-            { label: "Solved", color: "#43a047", count: allComplaints.filter(c => c.status?.toLowerCase() === "solved").length },
-            { label: "Rejected", color: "#d32f2f", count: allComplaints.filter(c => c.status?.toLowerCase() === "rejected").length },
+            { label: "Pending", color: "#ff9800", count: counts["Pending"] || 0 },
+            { label: "In-Progress", color: "#1976d2", count: counts["In-Progress"] || 0 },
+            { label: "Solved", color: "#43a047", count: counts["Solved"] || 0 },
+            { label: "Rejected", color: "#d32f2f", count: counts["Rejected"] || 0 },
           ].map(box => (
             <div
               key={box.label}
@@ -185,21 +198,7 @@ export default function GetAllComplaints() {
                 background: "#f7fafd",
                 color: "#222"
               }}
-              onChange={e => {
-                const val = e.target.value.toLowerCase();
-                setComplaints(
-                  allComplaints.filter(
-                    c =>
-                      (statusFilter.toLowerCase() === "all" ? true : c.status?.toLowerCase() === statusFilter.toLowerCase()) &&
-                      (
-                        c.title?.toLowerCase().includes(val) ||
-                        c.status?.toLowerCase().includes(val) ||
-                        c.complaintId?.toString().toLowerCase().includes(val) ||
-                        c.uuid?.toString().toLowerCase().includes(val)
-                      )
-                  )
-                );
-              }}
+              aria-label="Search complaints" value={query} onChange={e => setQuery(e.target.value)}
             />
             <span style={{
               color: "#174ea6",
@@ -246,7 +245,7 @@ export default function GetAllComplaints() {
                 </tr>
               </thead>
               <tbody>
-                {complaints.length === 0 ? (
+                {fetchState === "loading" ? <tr><td colSpan={6} role="status">Loading cases…</td></tr> : fetchState === "failed" ? <tr><td colSpan={6}><button onClick={fetchComplaints}>Retry loading cases</button></td></tr> : complaints.length === 0 ? (
                   <tr>
                     <td colSpan={6} style={{ color: "#888", textAlign: "center", padding: 32, fontSize: "1rem" }}>
                       No complaints found.
@@ -254,7 +253,7 @@ export default function GetAllComplaints() {
                   </tr>
                 ) : (
                   complaints
-                    .filter(c => statusFilter.toLowerCase() === "all" ? true : c.status?.toLowerCase() === statusFilter.toLowerCase())
+                    
                     .map((complaint, idx) => {
                       let statusColor =
                         complaint.status?.toLowerCase() === "rejected"

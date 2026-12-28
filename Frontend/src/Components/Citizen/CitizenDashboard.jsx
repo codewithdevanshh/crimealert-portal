@@ -1,8 +1,8 @@
 import { signOut } from '../../session';
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { FaRegQuestionCircle, FaPhoneAlt } from "react-icons/fa";
-import Alerts from "./Alerts";
+import { FaRegQuestionCircle } from "react-icons/fa";
+
 
 import CitizenNavbar from "./CitizenNavbar";
 import axios from "axios";
@@ -60,16 +60,11 @@ export default function CitizenDashboard() {
     },
     {
       question: "What should I do in case of an emergency?",
-      answer: "Call the emergency helpline numbers listed below or visit your nearest police station.",
+      answer: "This demo cannot contact emergency services. Contact local emergency services directly.",
     },
   ];
 
-  const emergencyContacts = [
-    { label: "Police", number: "100" },
-    { label: "Women Helpline", number: "1091" },
-    { label: "Ambulance", number: "102" },
-    { label: "Fire", number: "101" },
-  ];
+
 
   return (
     <>
@@ -155,7 +150,7 @@ export default function CitizenDashboard() {
               lineHeight: 1.5,
             }}
           >
-            Here you can register a new complaint, view your previous complaints, and stay updated with the latest notices.
+            Register a sample complaint or review the status of an existing case.
           </div>
           {/* Quick Stats */}
           <div
@@ -340,40 +335,6 @@ export default function CitizenDashboard() {
             <ul style={{ paddingLeft: 18, margin: 0, color: "#333", fontSize: "1.01rem" }}>
               {safetyTips.map((tip, idx) => (
                 <li key={idx} style={{ marginBottom: 7 }}>{tip}</li>
-              ))}
-            </ul>
-          </div>
-          {/* Emergency Contacts */}
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: "1.2rem",
-              boxShadow: "0 2px 8px #1976d211",
-              padding: "1.5rem 1.5rem",
-              width: "100%",
-            }}
-          >
-            <div
-              style={{
-                fontWeight: 800,
-                fontSize: "1.15rem",
-                color: "#1976d2",
-                marginBottom: "0.8rem",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <FaPhoneAlt style={{ fontSize: 18 }} /> Emergency Contacts
-            </div>
-            <ul style={{ paddingLeft: 18, margin: 0, color: "#333", fontSize: "1.01rem" }}>
-              {emergencyContacts.map((c, idx) => (
-                <li key={idx} style={{ marginBottom: 7 }}>
-                  <span style={{ fontWeight: 600 }}>{c.label}:</span>{" "}
-                  <a href={`tel:${c.number}`} style={{ color: "#1976d2", textDecoration: "none" }}>
-                    {c.number}
-                  </a>
-                </li>
               ))}
             </ul>
           </div>
