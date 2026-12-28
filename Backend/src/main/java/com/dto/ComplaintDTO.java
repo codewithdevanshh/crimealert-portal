@@ -4,16 +4,19 @@ import java.time.LocalDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
 
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.*;
 
 public class ComplaintDTO {
 
     private Integer uuid;
+    @NotBlank @Size(max=255)
     private String title;
-    @NotEmpty(message = "Description cannot be empty")
+    @NotBlank @Size(max=255)
     private String description;
     private String supportingDocument;
+    @NotNull @Min(-90) @Max(90)
     private Double incidentLocationLat;
+    @NotNull @Min(-180) @Max(180)
     private Double incidentLocationLong;
     private String status;
     @CreationTimestamp

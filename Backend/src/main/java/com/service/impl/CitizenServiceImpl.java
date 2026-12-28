@@ -43,11 +43,11 @@ public class CitizenServiceImpl implements CitizenService {
 
     @Override
     public String login(CitizenLogin citizenLogin) {
-        Citizen citizen=citizenRepository.findByEmail(citizenLogin.getEmail()).orElseThrow(() -> new NoSuchUserFoundException("No User found"));
+        Citizen citizen=citizenRepository.findByEmail(citizenLogin.getEmail()).orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Invalid credentials"));
         if(!passwordEncoder.matches(citizenLogin.getPassword(), citizen.getPassword())){
-            throw new RuntimeException("Invalid email or password");
+            throw new org.springframework.security.authentication.BadCredentialsException("Invalid credentials");
         }
-        return jwtUtil.generateToken(citizen.getEmail());
+        return jwtUtil.generateToken(citizen.getEmail(), "CITIZEN");
     }
 
     @Override
@@ -65,7 +65,7 @@ public class CitizenServiceImpl implements CitizenService {
     @Override
     public Optional<Citizen> findById(Long citizenId) {
         
-        return citizenRepository.findByUuid(citizenId);
+        return citizenRepository.findByUuid(Math.toIntExact(citizenId));
     }
 
     

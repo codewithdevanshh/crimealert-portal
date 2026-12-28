@@ -13,9 +13,9 @@ public interface CitizenRepository extends JpaRepository<Citizen, Integer> {
 
     Optional<Citizen> findByEmail(String email);
 
-    Optional<Citizen> findByUuid(Long citizenId);
+    Optional<Citizen> findByUuid(Integer citizenId);
 
-    @Query("SELECT id FROM Citizen c WHERE c.email = :email")
+    @Query("SELECT cast(c.uuid as string) FROM Citizen c WHERE c.email = :email")
     String getUUIDByEmail(@Param("email") String email);
 
 }

@@ -1,3 +1,4 @@
+import { startSession } from '../../session';
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -18,13 +19,13 @@ export default function CitizenLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post("http://localhost:9090/api/citizen/login", data, {
+      const response = await axios.post("/api/citizen/login", data, {
         withCredentials: true,
         headers: { "Content-Type": "application/json" }
       });
 
-      localStorage.setItem("citizen_token", response.data.token);
-      localStorage.setItem("UUID", response.data.UUID);
+      startSession("citizen", response.data.UUID);
+      
       
         toast.success("Login Successful", {
                               position: "bottom-right",
@@ -37,7 +38,7 @@ export default function CitizenLogin() {
                               theme: "dark",
                           });
 
-      setTimeout(()=> window.location = "/citizenDashboard",1000);
+      navigate("/citizenDashboard", {replace:true});
 
 
 

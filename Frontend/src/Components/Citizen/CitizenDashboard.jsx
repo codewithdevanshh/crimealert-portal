@@ -1,8 +1,9 @@
+import { signOut } from '../../session';
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { FaRegQuestionCircle, FaPhoneAlt } from "react-icons/fa";
 import Alerts from "./Alerts";
-import Noticeboard from "../Noticeboard";
+
 import CitizenNavbar from "./CitizenNavbar";
 import axios from "axios";
 
@@ -21,7 +22,7 @@ export default function CitizenDashboard() {
         const uuid = localStorage.getItem("UUID");
         if (!uuid) return;
         const res = await axios.get(
-          `http://localhost:9090/api/citizen/${uuid}/complaintStats`,
+          `/api/citizen/${uuid}/complaintStats`,
           {
             withCredentials: true,
           }
@@ -252,10 +253,7 @@ export default function CitizenDashboard() {
             </button>
           </div>
           <button
-            onClick={() => {
-              localStorage.removeItem("citizen_token");
-              navigate("/citizenLogin");
-            }}
+            onClick={signOut}
             style={{
               background: "#fff",
               color: "#d32f2f",
@@ -315,9 +313,9 @@ export default function CitizenDashboard() {
                 marginBottom: "1.1rem",
               }}
             >
-              Notice Board
+              Demo guidance
             </div>
-            <Noticeboard isLawEnforcement={false} />
+            Use a fictional incident and sample files. Check My Complaints to follow a case.
           </div>
           {/* Safety Tips Section */}
           <div

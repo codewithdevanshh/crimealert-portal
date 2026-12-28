@@ -33,16 +33,18 @@ public class LawEnforcementAuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@RequestBody LawEnforcementLogin lawEnforcementLogin, HttpServletResponse response) {
+    public ResponseEntity<Map<String, String>> login(@RequestBody LawEnforcementLogin lawEnforcementLogin, HttpServletResponse response, jakarta.servlet.http.HttpServletRequest request) {
         String token = lawEnforcementService.login(lawEnforcementLogin);
          Cookie cookie = new Cookie("auth_token", token);
         cookie.setHttpOnly(true);
+        cookie.setAttribute("SameSite", "Strict");
+        cookie.setSecure(request.isSecure());
         cookie.setPath("/");
         cookie.setMaxAge(10*60*60);
         response.addCookie(cookie);
         Map<String,String> res = new HashMap<>();
     res.put("message", "Login successful");
-    res.put("token", token); 
+
         return ResponseEntity.ok(res);
     }
 

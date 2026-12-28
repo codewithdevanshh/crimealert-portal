@@ -11,8 +11,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import com.dto.ComplaintDTO;
 import com.entity.Complaint;
-import com.mapper.CitizenMapper;
-import com.mapper.ComplaintMapper;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.server.ResponseStatusException;
 import com.repository.ComplaintRepository;
 import com.service.ComplaintService;
 import com.repository.CitizenRepository;
@@ -24,7 +24,7 @@ import java.nio.file.Paths;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin("http://localhost:5173")
+
 @Validated
 public class HomeController {
 
@@ -52,109 +52,96 @@ public class HomeController {
         return "law enforcement";
     }
 
+    private static void requireOwner(Citizen citizen, long id) {
+        if (citizen == null || citizen.getUuid().longValue() != id) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        }
+    }
+
+    private ComplaintDTO readableCase(Integer id, Object principal) {
+        var record = complaintService.getComplaintById(id);
+        if (principal instanceof Citizen citizen) requireOwner(citizen, record.getWitnessId());
+        else if (!(principal instanceof com.entity.LawEnforcement))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        return record;
+    }
+
     @PostMapping("/complaints")
-    public ResponseEntity<String> createComplaint(@RequestBody ComplaintDTO complaintDTO){
-       
-        complaintService.addComplaint(complaintDTO);
-        return ResponseEntity.ok("Complaint added successfully");
+    public ResponseEntity<String> createComplaint(@jakarta.validation.Valid @RequestBody ComplaintDTO dto,
+            @AuthenticationPrincipal Citizen citizen) {
+        if (dto.getSupportingDocument() != null && !dto.getSupportingDocument().isBlank()) {
+            FileUploadController.resolve(dto.getSupportingDocument(), citizen.getUuid());
+        } else dto.setSupportingDocument(null);
+        dto.setUuid(null);
+        dto.setCreatedAt(null);
+        dto.setAssignedToId(null);
+        dto.setStatus("Pending");
+        dto.setWitnessId(citizen.getUuid());
+        complaintService.addComplaint(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body("Complaint added successfully");
+    }
+
+    @GetMapping("/complaints/summary")
+    public Map<String, Long> summary() {
+        Map<String, Long> counts = new java.util.LinkedHashMap<>();
+        for (String label : List.of("Pending", "In-Progress", "Accepted", "Solved", "Rejected"))
+            counts.put(label, 0L);
+        for (var row : complaintRepository.byStatus()) counts.put(row.getStatus(), row.getAmount());
+        return counts;
     }
 
     @GetMapping("/complaints/all")
-    public ResponseEntity<List<ComplaintDTO>> getAllComplaints() {
-        List<ComplaintDTO> list = complaintService.findAllComplaints();
-        return new ResponseEntity<List<ComplaintDTO>>(list, HttpStatus.OK);
+    public List<ComplaintDTO> allCases() {
+        return complaintService.findAllComplaints();
     }
 
     @GetMapping("/citizen/{citizenId}/allComplaints")
-    public ResponseEntity<List<ComplaintDTO>> getAllComplaintsByCitizenId(@PathVariable Long citizenId) {
-        List<ComplaintDTO> list = complaintService.findAllComplaintsCitizenId(citizenId);
-        return new ResponseEntity<List<ComplaintDTO>>(list, HttpStatus.OK);
+    public List<ComplaintDTO> history(@PathVariable Long citizenId, @AuthenticationPrincipal Citizen citizen) {
+        requireOwner(citizen, citizenId);
+        return complaintService.findAllComplaintsCitizenId(citizenId);
     }
 
     @GetMapping("/complaints/{complaintId}")
-    public ResponseEntity<ComplaintDTO> getComplaintById(@PathVariable Integer complaintId) {
-        return ResponseEntity.ok(complaintService.getComplaintById(complaintId));
+    public ComplaintDTO detail(@PathVariable Integer complaintId, @AuthenticationPrincipal Object principal) {
+        return readableCase(complaintId, principal);
     }
 
     @GetMapping("/complaints/{complaintId}/uploadedDocument")
-    public ResponseEntity<String> getUploadedDocument(@PathVariable Integer complaintId) {
-        return ResponseEntity.ok(complaintService.getUploadedDocument(complaintId));
+    public String document(@PathVariable Integer complaintId, @AuthenticationPrincipal Object principal) {
+        return readableCase(complaintId, principal).getSupportingDocument();
     }
 
     @GetMapping("/complaints/{complaintId}/download")
-    public ResponseEntity<Resource> downloadUploadedDocument(@PathVariable Integer complaintId) {
-        // Get the file path from your service (e.g., "/media/filename.pdf")
-        String filePath = complaintService.getUploadedDocument(complaintId);
-        try {
-            // Adjust the base directory as per your storage location
-            Path file = Paths.get("media").resolve(Paths.get(filePath).getFileName().toString());
-            Resource resource = new UrlResource(file.toUri());
-            if (!resource.exists()) {
-                return ResponseEntity.notFound().build();
-            }
-            return ResponseEntity.ok()
-                .header("Content-Disposition", "attachment; filename=\"" + resource.getFilename() + "\"")
-                .body(resource);
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
-        }
+    public ResponseEntity<Resource> download(@PathVariable Integer complaintId, @AuthenticationPrincipal Object principal) {
+        var record = readableCase(complaintId, principal);
+        Path file = FileUploadController.resolve(record.getSupportingDocument(), record.getWitnessId());
+        return ResponseEntity.ok().header("Content-Disposition", "attachment; filename=\"" + file.getFileName() + "\"")
+            .contentType(org.springframework.http.MediaType.APPLICATION_OCTET_STREAM)
+            .body(new org.springframework.core.io.FileSystemResource(file));
     }
 
-
-@PutMapping("/complaints/{complaintId}/status")
-public ResponseEntity<?> updateStatus(@PathVariable Integer complaintId, @RequestBody Map<String, String> body) {
-    try {
-        String newStatus = body.get("status");
+    @PutMapping("/complaints/{complaintId}/status")
+    public String updateStatus(@PathVariable Integer complaintId, @RequestBody Map<String,String> body) {
+        String status = body.get("status");
+        if (status == null || !java.util.Set.of("Pending", "Accepted", "In-Progress", "Solved", "Rejected").contains(status))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid case status");
         Complaint complaint = complaintRepository.findById(complaintId)
-            .orElseThrow(() -> new RuntimeException("No Complaint found with ID: " + complaintId));
-        complaint.setStatus(newStatus);
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Case not found"));
+        complaint.setStatus(status);
         complaintRepository.save(complaint);
-        return ResponseEntity.ok("Status updated successfully");
-    } catch (Exception e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error updating status");
+        return "Status updated successfully";
     }
-}
 
-@GetMapping("/citizen/{uuid}/complaintStats")
-public ResponseEntity<?> getComplaintStats(@PathVariable long uuid) {
-    try {
-        List<ComplaintDTO> complaintDTO = complaintService.findAllComplaintsCitizenId(uuid);
-
-        List<Complaint> complaints = complaintDTO.stream()
-            .map(complaint -> new ComplaintMapper().toEntity(complaint))
-            .toList();
-
-        int total = complaints.size();
-        int open = (int) complaints.stream()
-            .filter(c -> c.getStatus() != null && (
-                c.getStatus().equalsIgnoreCase("Pending") ||
-                c.getStatus().equalsIgnoreCase("In-Progress") ||
-                c.getStatus().equalsIgnoreCase("Accepted")
-            )).count();
-        int resolved = (int) complaints.stream()
-            .filter(c -> c.getStatus() != null && (
-                c.getStatus().equalsIgnoreCase("Solved") ||
-                c.getStatus().equalsIgnoreCase("Rejected")
-            )).count();
-
-        return ResponseEntity.ok(Map.of(
-            "total", total,
-            "open", open,
-            "resolved", resolved
-        ));
-    } catch (Exception e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error fetching stats");
+    @GetMapping("/citizen/{uuid}/complaintStats")
+    public Map<String,Long> stats(@PathVariable long uuid, @AuthenticationPrincipal Citizen citizen) {
+        requireOwner(citizen, uuid);
+        var counts = complaintRepository.totalsFor(citizen.getUuid());
+        return Map.of("total", counts.getTotal(), "open", counts.getOpenCount(), "resolved", counts.getResolvedCount());
     }
-}
 
     @GetMapping("/citizen/{uuid}")
-    public ResponseEntity<?> getCitizenName(@PathVariable Long uuid) {
-        try {
-            Citizen citizen = citizenRepository.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("Citizen not found"));
-            return ResponseEntity.ok(Map.of("name", citizen.getName()));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Citizen not found");
-        }
+    public Map<String,String> profile(@PathVariable Long uuid, @AuthenticationPrincipal Citizen citizen) {
+        requireOwner(citizen, uuid);
+        return Map.of("name", citizen.getName());
     }
 }

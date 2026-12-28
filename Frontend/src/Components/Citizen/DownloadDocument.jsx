@@ -6,7 +6,7 @@ const DownloadButton = ({ uuid }) => {
   const handleDownload = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:9090/api/complaints/${uuid}/uploadedDocument`,
+        `/api/complaints/${uuid}/uploadedDocument`,
         {
           responseType: 'blob',
           withCredentials: true,

@@ -27,7 +27,7 @@ const ComplaintWithId = () => {
           setLoading(false);
           return;
         }
-        const response = await axios.get(`http://localhost:9090/api/citizen/${uuid}/allComplaints`, {
+        const response = await axios.get(`/api/citizen/${uuid}/allComplaints`, {
           withCredentials: true
         });
         setComplaints(response.data);
@@ -264,7 +264,7 @@ const ComplaintWithId = () => {
                                   onClick={e => {
                                     e.stopPropagation();
                                     window.open(
-                                      `http://localhost:9090/api/complaints/${selectedComplaint.uuid}/download`,
+                                      `/api/complaints/${selectedComplaint.uuid}/download`,
                                       "_blank"
                                     );
                                   }}

@@ -51,35 +51,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
     
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            String email = jwtUtil.extractEmail(token);
-    
-            if (email != null) {
-                Citizen citizen = citizenRepository.findByEmail(email).orElse(null);
-                if (citizen != null && jwtUtil.validateToken(token, citizen.getEmail())) {
-                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                            citizen, null, List.of(() -> "CITIZEN"));
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+            try {
+                var claims = jwtUtil.verify(token);
+                String email = claims.getSubject();
+                String role = claims.get("role", String.class);
+                if (role != null && email != null && claims.getExpiration() != null) {
+                    Object principal = switch (role) {
+                        case "CITIZEN" -> citizenRepository.findByEmail(email).orElse(null);
+                        case "LAW_ENFORCEMENT" -> lawEnforcementRepository.findByEmail(email).orElse(null);
+                        case "ADMIN" -> adminRepository.findByEmail(email).orElse(null);
+                        default -> null;
+                    };
+                    if (principal != null) {
+                        var auth = new UsernamePasswordAuthenticationToken(principal, null,
+                            List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority(role)));
+                        auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(auth);
+                    }
                 }
-
-                LawEnforcement law = lawEnforcementRepository.findByEmail(email).orElse(null);
-                if (law != null && jwtUtil.validateToken(token, law.getPoliceStationEmail())) {
-                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        law, null, List.of(() -> "LAW_ENFORCEMENT"));
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                }
-                Admin admin = adminRepository.findByEmail(email).orElse(null);
-                if (admin != null && jwtUtil.validateToken(token, admin.getEmail())) {
-                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        admin, null, List.of(() -> "ADMIN"));
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                }
-
+            } catch (io.jsonwebtoken.JwtException | IllegalArgumentException invalidCookie) {
+                SecurityContextHolder.clearContext();
             }
         }
-    
         chain.doFilter(request, response);
     }
 }

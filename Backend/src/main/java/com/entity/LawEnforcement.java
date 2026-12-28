@@ -21,6 +21,7 @@ public class LawEnforcement {
     private String email;
 
     @Column(name = "password", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     @Column(name = "police_station_contactNo", nullable = false)

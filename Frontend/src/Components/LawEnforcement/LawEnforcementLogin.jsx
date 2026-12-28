@@ -1,3 +1,4 @@
+import { startSession } from '../../session';
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -21,7 +22,7 @@ export default function LawEnforcementLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const api = "http://localhost:9090/api/lawEnforcement/login";
+      const api = "/api/lawEnforcement/login";
       const response = await axios.post(api, data, {
         withCredentials: true,
         headers: {
@@ -29,7 +30,7 @@ export default function LawEnforcementLogin() {
         },
       });
 
-      localStorage.setItem("law_token", response.data.token);
+      startSession("officer");
       
 
       toast.success("Login Successful", {
@@ -43,7 +44,7 @@ export default function LawEnforcementLogin() {
         theme: "dark",
       });
 
-      setTimeout(() => navigate("/lawEnforcementDashboard"), 1000);
+      navigate("/lawEnforcementDashboard", {replace:true});
     } catch (error) {
       toast.error("Email or Password is invalid", {
         position: "bottom-right",

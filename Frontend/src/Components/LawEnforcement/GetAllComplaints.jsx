@@ -1,3 +1,4 @@
+import { signOut } from '../../session';
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
@@ -8,24 +9,15 @@ export default function GetAllComplaints() {
   const [statusFilter, setStatusFilter] = useState("All");
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    localStorage.removeItem("law_token");
-    window.location.reload();
-  };
+  const handleLogout = signOut;
 
   useEffect(() => {
-  // Check for token before fetching
-  const token = localStorage.getItem("law_token");
-  if (!token) {
-    navigate("/login");
-    return;
-  }
   fetchComplaints();
 }, []);
 
   async function fetchComplaints() {
     try {
-      const api = "http://localhost:9090/api/complaints/all";
+      const api = "/api/complaints/all";
       const response = await axios.get(api, {
         withCredentials: true
       });

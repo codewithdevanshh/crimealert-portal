@@ -1,3 +1,4 @@
+import { signOut } from '../../session';
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -171,67 +172,6 @@ const divider = {
   borderTop: "1.5px solid #e0e0e0",
   margin: "20px 0"
 };
-const tabBar = {
-  display: "flex",
-  gap: 0,
-  borderBottom: "2px solid #e0e0e0",
-  margin: "0 0 18px 0"
-};
-const tabBtn = (active) => ({
-  flex: 1,
-  padding: "10px 0",
-  background: "none",
-  border: "none",
-  borderBottom: active ? "2px solid #174ea6" : "2px solid transparent",
-  color: active ? "#174ea6" : "#888",
-  fontWeight: 700,
-  fontSize: "1rem",
-  cursor: "pointer",
-  transition: "color 0.2s, border-bottom 0.2s"
-});
-const noteListStyle = {
-  marginBottom: 8,
-  maxHeight: 120,
-  overflowY: "auto"
-};
-const noteItemStyle = {
-  background: "#f4f6fb",
-  borderRadius: 7,
-  padding: "6px 8px",
-  marginBottom: 6,
-  fontSize: "0.95rem",
-  color: "#222",
-  boxShadow: "0 1px 3px #1a237e11"
-};
-const noteMetaStyle = {
-  fontSize: "0.87rem",
-  color: "#888",
-  marginTop: 2
-};
-const noteInputStyle = {
-  width: "100%",
-  minHeight: 32,
-  borderRadius: 5,
-  border: "1px solid #b0bec5",
-  padding: "5px 8px",
-  fontSize: "0.95rem",
-  marginBottom: 5,
-  resize: "vertical",
-  outline: "none"
-};
-const addNoteBtnStyle = {
-  background: "#174ea6",
-  color: "#fff",
-  border: "none",
-  borderRadius: "5px",
-  padding: "5px 14px",
-  fontWeight: 600,
-  fontSize: "0.95rem",
-  cursor: "pointer",
-  boxShadow: "0 1px 3px #174ea622",
-  transition: "background 0.2s, box-shadow 0.2s",
-  marginTop: 4
-};
 const actionBtn = {
   background: "#1976d2",
   color: "#fff",
@@ -256,52 +196,23 @@ const GetDetailedComplaint = () => {
   const [editStatus, setEditStatus] = useState("");
   const [statusLoading, setStatusLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
-  const [notes, setNotes] = useState([]);
-  const [newNote, setNewNote] = useState("");
-  const [noteLoading, setNoteLoading] = useState(false);
-  const [noteMsg, setNoteMsg] = useState("");
-  const [tab, setTab] = useState("details");
   const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchComplaint() {
       try {
-        const res = await axios.get(`http://localhost:9090/api/complaints/${uuid}`, {
+        const res = await axios.get(`/api/complaints/${uuid}`, {
           withCredentials: true
         });
         setComplaint(res.data);
         setEditStatus(res.data.status);
 
-        // Fetch address if lat/lng present
-        if (res.data.incidentLocationLat && res.data.incidentLocationLong) {
-          const addrRes = await axios.get(
-            `https://nominatim.openstreetmap.org/reverse`,
-            {
-              params: {
-                lat: res.data.incidentLocationLat,
-                lon: res.data.incidentLocationLong,
-                format: "json"
-              }
-            }
-          );
-          setAddress(addrRes.data.display_name);
-        }
+        setAddress([res.data.incidentLocationLat, res.data.incidentLocationLong].join(', '));
       } catch (err) {
         setComplaint(null);
       }
     }
-    async function fetchNotes() {
-      try {
-        const res = await axios.get(`http://localhost:9090/api/complaints/${uuid}/notes`, {
-          withCredentials: true
-        });
-        setNotes(res.data || []);
-      } catch (err) {
-        setNotes([]);
-      }
-    }
     fetchComplaint();
-    fetchNotes();
   }, [uuid]);
 
   const handleStatusChange = (e) => {
@@ -314,7 +225,7 @@ const GetDetailedComplaint = () => {
     setStatusMsg("");
     try {
       await axios.put(
-        `http://localhost:9090/api/complaints/${uuid}/status`,
+        `/api/complaints/${uuid}/status`,
         { status: editStatus },
         { withCredentials: true }
       );
@@ -326,33 +237,7 @@ const GetDetailedComplaint = () => {
     setStatusLoading(false);
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("law_token");
-    window.location.reload();
-  };
-
-  // --- Notes handlers ---
-  const handleAddNote = async () => {
-    if (!newNote.trim()) return;
-    setNoteLoading(true);
-    setNoteMsg("");
-    try {
-      const res = await axios.post(
-        `http://localhost:9090/api/complaints/${uuid}/notes`,
-        { note: newNote },
-        { withCredentials: true }
-      );
-      setNotes((prev) => [
-        ...(Array.isArray(prev) ? prev : []),
-        res.data // assuming API returns the new note object
-      ]);
-      setNewNote("");
-      setNoteMsg("Note added.");
-    } catch (err) {
-      setNoteMsg("Failed to add note.");
-    }
-    setNoteLoading(false);
-  };
+  const handleLogout = signOut;
 
   if (complaint === null) {
     return (
@@ -473,23 +358,11 @@ const GetDetailedComplaint = () => {
               }}
             >
               <div style={{ fontWeight: 700, color: "#1976d2", marginBottom: 8, fontSize: "1.08rem" }}>
-                Document Preview
+                Supporting document
               </div>
-              <img
-                src={`http://localhost:9090/api/complaints/${complaint.uuid}/download`}
-                alt="Supporting Document"
-                style={{
-                  maxWidth: "100%",
-                  maxHeight: 180,
-                  borderRadius: 8,
-                  border: "1px solid #e0e0e0",
-                  background: "#fff",
-                  objectFit: "contain",
-                }}
-                onError={e => { e.target.style.display = "none"; }}
-              />
+
               <a
-                href={`http://localhost:9090/api/complaints/${complaint.uuid}/download`}
+                href={`/api/complaints/${complaint.uuid}/download`}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -698,84 +571,6 @@ const GetDetailedComplaint = () => {
             )}
           </div>
           <div style={divider}></div>
-          {/* Tabs */}
-          <div style={tabBar}>
-            <button
-              style={tabBtn(tab === "details")}
-              onClick={() => setTab("details")}
-            >
-              Details
-            </button>
-            <button
-              style={tabBtn(tab === "notes")}
-              onClick={() => setTab("notes")}
-            >
-              Notes
-            </button>
-          </div>
-          {/* Tab Content */}
-          {tab === "details" && (
-            <div>
-              <div style={{ color: "#888", fontSize: "0.99rem", marginTop: 10 }}>
-                <b>Last Updated:</b> {complaint.updatedAt ? new Date(complaint.updatedAt).toLocaleString() : "N/A"}
-              </div>
-            </div>
-          )}
-          {tab === "notes" && (
-            <div>
-              <div style={{
-                fontWeight: 700,
-                fontSize: "1.09rem",
-                color: "#1976d2",
-                marginBottom: 10,
-                letterSpacing: "0.5px"
-              }}>
-                Notes
-              </div>
-              <div style={noteListStyle}>
-                {notes.length === 0 && (
-                  <div style={{ color: "#888", fontSize: "0.97rem", marginBottom: 7 }}>
-                    No notes yet.
-                  </div>
-                )}
-                {notes.map((note, idx) => (
-                  <div key={note.id || idx} style={noteItemStyle}>
-                    {note.note}
-                    <div style={noteMetaStyle}>
-                      {note.author ? <b>{note.author}</b> : "User"} &middot;{" "}
-                      {note.createdAt
-                        ? new Date(note.createdAt).toLocaleString()
-                        : ""}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <textarea
-                style={noteInputStyle}
-                placeholder="Add a note..."
-                value={newNote}
-                onChange={e => setNewNote(e.target.value)}
-                disabled={noteLoading}
-              />
-              <button
-                style={addNoteBtnStyle}
-                onClick={handleAddNote}
-                disabled={noteLoading || !newNote.trim()}
-              >
-                {noteLoading ? "Adding..." : "Add Note"}
-              </button>
-              {noteMsg && (
-                <div style={{
-                  marginTop: 6,
-                  color: noteMsg.includes("added") ? "#43a047" : "#e53935",
-                  fontWeight: 500,
-                  fontSize: "0.97rem"
-                }}>
-                  {noteMsg}
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </div>
     </div>

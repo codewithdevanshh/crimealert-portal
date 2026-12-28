@@ -28,18 +28,20 @@ public class CitizenAuthController {
         return ResponseEntity.ok("User registered successfully. Please log in.");    }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@RequestBody CitizenLogin CitizenLogin, HttpServletResponse response) {
+    public ResponseEntity<Map<String, String>> login(@RequestBody CitizenLogin CitizenLogin, HttpServletResponse response, jakarta.servlet.http.HttpServletRequest request) {
         String token = citizenService.login(CitizenLogin);
         String UUID = citizenService.fetchUUID(CitizenLogin.getEmail());
         Cookie cookie = new Cookie("auth_token", token);
         cookie.setHttpOnly(true);
+        cookie.setAttribute("SameSite", "Strict");
+        cookie.setSecure(request.isSecure());
         cookie.setPath("/");
         cookie.setMaxAge(10*60*60);
         response.addCookie(cookie);
 
         Map<String,String> res = new HashMap<>();
     res.put("message", "Login successful");
-    res.put("token", token); 
+
     res.put("UUID", UUID);
         return ResponseEntity.ok(res);
     }

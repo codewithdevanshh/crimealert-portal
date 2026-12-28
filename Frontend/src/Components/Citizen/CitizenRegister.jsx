@@ -26,16 +26,16 @@ export default function CitizenRegister() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const url = "http://localhost:9090/api/citizen/register";
+      const url = "/api/citizen/register";
       const response = await axios.post(url, data, {
         headers: {
           'Content-Type': 'application/json'
         }
       });
 
-      window.location = "/citizenLogin";
+      navigate("/citizenLogin");
     } catch (error) {
-      console.error("Error logging in:", error.response?.data || error.message);
+      alert("Could not register. Check your details and try again.");
     }
   }
   return (

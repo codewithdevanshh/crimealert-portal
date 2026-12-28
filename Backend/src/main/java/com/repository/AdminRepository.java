@@ -28,6 +28,6 @@ List<Complaint> findComplaintsById(Long citizenId);
 
 Optional<Admin> findByEmail(String email);
 
-@Query("SELECT id FROM Admin a WHERE a.email = :email")
+@Query("SELECT cast(a.id as string) FROM Admin a WHERE a.email = :email")
     String getUUIDByEmail(@Param("email") String email);
 }

@@ -1,3 +1,4 @@
+import { signOut } from '../../session';
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaBell } from "react-icons/fa";
@@ -15,7 +16,7 @@ export default function CitizenNavbar() {
       try {
         const uuid = localStorage.getItem("UUID");
         if (!uuid) return;
-        const res = await axios.get(`http://localhost:9090/api/citizen/${uuid}`, { withCredentials: true });
+        const res = await axios.get(`/api/citizen/${uuid}`, { withCredentials: true });
         setName(res.data.name);
       } catch (err) {
         setName("");
@@ -24,10 +25,7 @@ export default function CitizenNavbar() {
     fetchName();
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem('citizen_token');
-    navigate('/citizenLogin');
-  };
+  const handleLogout = signOut;
 
   // Close notifications dropdown when clicking outside
   useEffect(() => {

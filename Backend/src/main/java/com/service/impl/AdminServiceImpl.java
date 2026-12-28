@@ -61,11 +61,11 @@ public class AdminServiceImpl implements AdminService{
     }
     @Override
     public String login(AdminLoginDTO adminLoginDTO) {
-        Admin admin=adminRepository.findByEmail(adminLoginDTO.getEmail()).orElseThrow(() -> new NoSuchUserFoundException("No User found"));
+        Admin admin=adminRepository.findByEmail(adminLoginDTO.getEmail()).orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Invalid credentials"));
         if(!passwordEncoder.matches(adminLoginDTO.getPassword(), admin.getPassword())){
-            throw new RuntimeException("Invalid email or password");
+            throw new org.springframework.security.authentication.BadCredentialsException("Invalid credentials");
         }
-        return jwtUtil.generateToken(admin.getEmail());
+        return jwtUtil.generateToken(admin.getEmail(), "ADMIN");
     }
 
     @Override

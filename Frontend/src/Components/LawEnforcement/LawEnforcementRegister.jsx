@@ -45,7 +45,7 @@ export default function LawEnforcementRegister() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const url = "http://localhost:9090/api/lawEnforcement/register";
+            const url = "/api/lawEnforcement/register";
             await axios.post(url, data, {
                 headers: {
                     'Content-Type': 'application/json'

@@ -45,11 +45,11 @@ public class LawEnforcementServiceImpl implements LawEnforcementService {
     @Override
     public String login(LawEnforcementLogin login) {
 
-        LawEnforcement law=lawEnforcementRepository.findByEmail(login.getEmail()).orElseThrow(() -> new NoSuchUserFoundException("No User found"));
+        LawEnforcement law=lawEnforcementRepository.findByEmail(login.getEmail()).orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Invalid credentials"));
         if(!passwordEncoder.matches(login.getPassword(), law.getPassword())){
-            throw new RuntimeException("Invalid email or password");
+            throw new org.springframework.security.authentication.BadCredentialsException("Invalid credentials");
         }
-        return jwtUtil.generateToken(law.getPoliceStationEmail());
+        return jwtUtil.generateToken(law.getPoliceStationEmail(), "LAW_ENFORCEMENT");
     }
 
 

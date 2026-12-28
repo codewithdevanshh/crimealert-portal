@@ -18,7 +18,7 @@ export const RegisterComplaint = () => {
   });
 
   const [file, setFile] = useState(null);
-  const [locationMode, setLocationMode] = useState("auto"); // "auto" or "manual"
+  const [locationMode, setLocationMode] = useState("manual"); // "auto" or "manual"
   const [showMap, setShowMap] = useState(false);
   const [location, setLocation] = useState(null);
 
@@ -29,18 +29,6 @@ export const RegisterComplaint = () => {
       witnessId: uuid || ""
     }));
 
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setData(prev => ({
-            ...prev,
-            incidentLocationLat: position.coords.latitude,
-            incidentLocationLong: position.coords.longitude
-          }));
-        },
-        () => {}
-      );
-    }
   }, []);
 
   const handleChange = (e) => {
@@ -64,15 +52,23 @@ export const RegisterComplaint = () => {
     const formData = new FormData();
     formData.append("file", file);
     // Adjust the upload endpoint as per your Spring Boot backend
-    const response = await axios.post("http://localhost:9090/api/upload", formData, {
+    const response = await axios.post("/api/upload", formData, {
       headers: { "Content-Type": "multipart/form-data" },
-      withCredentials : "true"
+      withCredentials: true
     });
     return response.data.url; // e.g., "/media/filename.pdf"
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (data.incidentLocationLat === "" || data.incidentLocationLong === "") {
+      alert("Choose a location on the map before submitting.");
+      return;
+    }
+    if (file && file.size > 5242880) {
+      alert("Use a PDF, JPEG or PNG up to 5 MB.");
+      return;
+    }
     try {
       let supportingDocumentUrl = "";
       if (file) {
@@ -80,7 +76,7 @@ export const RegisterComplaint = () => {
 
       }
 
-      const url = "http://localhost:9090/api/complaints";
+      const url = "/api/complaints";
       const complaintPayload = {
         ...data,
         supportingDocument: supportingDocumentUrl,
@@ -210,7 +206,7 @@ export const RegisterComplaint = () => {
                 <input
                   required
                   type="text"
-                  name="title"
+                  name="title" maxLength={255}
                   value={data.title}
                   onChange={handleChange}
                   style={{
@@ -231,7 +227,7 @@ export const RegisterComplaint = () => {
                 Description
                 <textarea
                   required
-                  name="description"
+                  name="description" maxLength={255}
                   value={data.description}
                   onChange={handleChange}
                   style={{
@@ -265,7 +261,7 @@ export const RegisterComplaint = () => {
                     color: "#1976d2",
                     cursor: "pointer",
                   }}
-                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                  accept=".pdf,.jpg,.jpeg,.png"
                 />
                 {file && (
                   <span

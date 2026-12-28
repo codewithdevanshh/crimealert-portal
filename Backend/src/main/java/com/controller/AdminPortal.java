@@ -58,17 +58,19 @@ public class AdminPortal {
         return ResponseEntity.ok("Admin Registered Successfully "+admin.getEmail());
     }
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@RequestBody AdminLoginDTO adminLoginDTO, HttpServletResponse response){
+    public ResponseEntity<Map<String, String>> login(@RequestBody AdminLoginDTO adminLoginDTO, HttpServletResponse response, jakarta.servlet.http.HttpServletRequest request){
         String token = adminService.login(adminLoginDTO);
         String UUID = adminService.fetchUUID(adminLoginDTO.getEmail());
         Cookie cookie = new Cookie("auth_token", token);
         cookie.setHttpOnly(true);
+        cookie.setAttribute("SameSite", "Strict");
+        cookie.setSecure(request.isSecure());
         cookie.setPath("/");
         cookie.setMaxAge(10*60*60);
         response.addCookie(cookie);
         Map<String,String> res = new HashMap<>();
     res.put("message", "Login successful");
-    res.put("token", token); 
+
     res.put("UUID", UUID);
         return ResponseEntity.ok(res);
     }

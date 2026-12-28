@@ -1,39 +1,33 @@
 package com.tokens;
 
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
-import io.jsonwebtoken.Claims;
+import javax.crypto.SecretKey;
+import io.jsonwebtoken.*;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
 public class CommonJwtUtil {
-    private static final String SECRET_KEY = java.util.Objects.requireNonNull(
-            System.getenv("JWT_SECRET"), "Set JWT_SECRET before starting the API");
-    private static final long EXPIRATION_TIME=1000*60*60*10;
+    private final SecretKey key;
+    private final JwtParser parser;
 
-    public String generateToken(String email){
-        return Jwts.builder()
-        .setSubject(email)
-        .setIssuedAt(new Date())
-        .setExpiration(new Date(System.currentTimeMillis()+EXPIRATION_TIME))
-        .signWith(SignatureAlgorithm.HS256,SECRET_KEY)
-        .compact();
+    public CommonJwtUtil(@Value("${JWT_SECRET}") String secret) {
+        key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+        parser = Jwts.parserBuilder().setSigningKey(key).requireIssuer("crimealert").build();
     }
 
-    public String extractEmail(String token){
-        return getClaims(token).getSubject();
+    public String generateToken(String email, String role) {
+        Instant now = Instant.now();
+        return Jwts.builder().setIssuer("crimealert").setSubject(email).claim("role", role)
+            .setIssuedAt(Date.from(now)).setExpiration(Date.from(now.plus(10, ChronoUnit.HOURS)))
+            .signWith(key, SignatureAlgorithm.HS256).compact();
     }
-    public boolean validateToken(String token,String email){
-        return email.equals(extractEmail(token))&&!isTokenExpired(token);
-    }
-    private boolean isTokenExpired(String token){
-        return getClaims(token).getExpiration().before(new Date());
 
-    }
-    private Claims getClaims(String token){
-        return Jwts.parser().setSigningKey(SECRET_KEY).parseClaimsJws(token).getBody();
+    public Claims verify(String token) {
+        return parser.parseClaimsJws(token).getBody();
     }
 }
-    
