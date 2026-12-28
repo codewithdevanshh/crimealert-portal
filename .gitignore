@@ -1,0 +1,19 @@
+# Local credentials and uploaded documents
+.env
+.env.*
+!.env.example
+media/
+*.pem
+*.key
+*.p12
+*.jks
+*.log
+
+# Build output and IDE metadata
+target/
+node_modules/
+dist/
+.idea/
+.vscode/
+*.iml
+.DS_Store

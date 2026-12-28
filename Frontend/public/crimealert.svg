@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <title>CrimeAlert map pin</title>
+  <rect width="40" height="40" rx="10" fill="#12345a"/>
+  <path d="M20 5a12 12 0 0 0-12 12c0 8 12 18 12 18s12-10 12-18A12 12 0 0 0 20 5Z" fill="#70e3d1"/>
+  <path d="M15 17l3 3 7-7" fill="none" stroke="#12345a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
